@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El ruido de un Trueno - Aventura Interactiva</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a270a;
+            --secondary-color: #233a1a;
+            --accent-color: #6b3e14;
+            --highlight-color: #fc790e;
+            --lightning-color: #ffd700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-image: url("img/fondo.png");
+            background-position: center;
+            background-repeat: repeat;
+            color: #eaeaea;
+            font-family: 'Georgia', serif;
+        }
+
+        nav {
+            background-color: var(--secondary-color) !important;
+            border-bottom: 3px solid var(--highlight-color);
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.2);
+        }
+
+        nav a {
+            color: #eaeaea !important;
+            transition: color 0.3s;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            color: var(--lightning-color) !important;
+            text-shadow: 0 0 10px var(--lightning-color);
+        }
+
+        .hero {
+            background-image:
+                linear-gradient(135deg, #1a1a2e 0%, #2d3561 50%, #0f3460 100%),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50,10 L60,40 L90,40 L65,60 L75,90 L50,70 L25,90 L35,60 L10,40 L40,40 Z" fill="%23ff6b35" opacity="0.05"/></svg>');
+            padding: 80px 20px;
+            text-align: center;
+            min-height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 4px solid var(--highlight-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 107, 53, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero>div {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--lightning-color);
+            text-shadow: 0 0 20px var(--highlight-color), 2px 2px 4px rgba(0, 0, 0, 0.8);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #ddd;
+            font-style: italic;
+        }
+
+        .section {
+            padding: 60px 20px;
+            min-height: auto;
+        }
+
+        .section h2 {
+            color: var(--lightning-color);
+            font-size: 2.8rem;
+            margin-bottom: 40px;
+            text-align: center;
+            border-bottom: 3px solid var(--highlight-color);
+            padding-bottom: 20px;
+            text-shadow: 0 0 15px rgba(255, 107, 53, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .card-custom {
+            background-color: rgba(29, 58, 26, 0.6);
+            border: 2px solid var(--highlight-color);
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px 0;
+            transition: transform 0.3s, box-shadow 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-custom:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+            border-color: var(--lightning-color);
+        }
+
+        .card-custom h3 {
+            color: var(--lightning-color);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .card-custom img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 2px solid var(--highlight-color);
+        }
+
+        .btn-custom {
+            background-color: var(--highlight-color);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-custom:hover {
+            background-color: var(--lightning-color);
+            color: #0a0e27;
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+        }
+
+        .team-member {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: rgba(29, 58, 26, 0.6);
+            border-radius: 10px;
+            border: 2px solid var(--accent-color);
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .team-member:hover {
+            transform: translateY(-5px);
+            border-color: var(--highlight-color);
+        }
+
+        .team-member img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 4px solid var(--highlight-color);
+            margin-bottom: 15px;
+            object-fit: cover;
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .team-member h4 {
+            color: var(--lightning-color);
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .team-member p {
+            color: #bbb;
+            font-style: italic;
+        }
+
+        footer {
+            background-color: var(--secondary-color);
+            text-align: center;
+            padding: 30px;
+            border-top: 3px solid var(--highlight-color);
+            color: #aaa;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .bio-content {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            margin: 40px 0;
+        }
+
+        .bio-content img {
+            width: 250px;
+            height: auto;
+            border-radius: 10px;
+            border: 3px solid var(--highlight-color);
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .bio-text {
+            flex: 1;
+        }
+
+       
+        .banner {
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .banner::before {
+            
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .banner .banner-content {
+            position: relative;
+            z-index: 2; 
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        .banner h2, .banner p {
+            color: #fff;
+            text-shadow: 0 6px 20px rgba(0,0,0,0.6);
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .banner {
+                min-height: 220px;
+                padding: 30px 16px;
+            }
+            .banner h2 { font-size: 1.6rem; }
+        }
+
+        @media (max-width: 768px) {
+            .bio-content {
+                flex-direction: column;
+            }
+
+            .bio-content img {
+                width: 100%;
+                max-width: 250px;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navegación -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#inicio">⚡El ruido de un Trueno</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#inicio" onclick="showPage('inicio')">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#proyecto"
+                            onclick="showPage('proyecto')">Proyecto</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#integrantes"
+                            onclick="showPage('integrantes')">Integrantes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#juego" onclick="showPage('juego')">Jugar</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Inicio -->
+    <div id="inicio" class="page active">
+        <div class="banner" style="background-image: url('img/fondoInicio.png');">
+            <div class="banner-content">
+                <h1>El Ruido de un Trueno</h1>
+                <p>Una aventura futurista basada en la obra maestra de Ray Bradbury</p>
+                <p style="margin-top: 10px; color: var(--lightning-color);">El viaje en el tiempo nunca fue tan peligroso</p>
+                <button class="btn-custom mt-4" onclick="showPage('juego')">Comenzar Aventura</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="container">
+                <!--Biografía-->
+                <div class="card-custom">
+                    <h3>Ray Bradbury (1920-2012)</h3>
+                    <div class="bio-content">
+                        <img src="img/autor.png" alt="Ray Bradbury" loading="lazy">
+                        <div class="bio-text">
+                            <p>Ray Douglas Bradbury fue un autor estadounidense de ciencia ficción y fantasía. Nacido en
+                                Waukegan, Illinois, se convirtió en uno de los más influyentes escritores del género de
+                                ciencia ficción del siglo XX.</p>
+                            <p>Con una carrera que abarcó más de siete décadas, Bradbury escribió novelas, cuentos
+                                cortos, obras de teatro y guiones. Su obra se caracteriza por la exploración de temas
+                                como el futuro, la tecnología, la sociedad y la condición humana.</p>
+                            <p>Entre sus obras más famosas se encuentran "Fahrenheit 451" (1953) y "El Hombre Ilustrado"
+                                (1951), que contiene el cuento "A Sound of Thunder", publicado originalmente en 1952.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!--Resumen-->
+                <div class="card-custom">
+                    <h3>El ruido de un Trueno - Resumen</h3>
+                    <div class="bio-content">
+                        <img src="img/portada.png" alt="Portada de A Sound of Thunder" loading="lazy">
+                        <div class="bio-text">
+                            <p><strong>"A Sound of Thunder"</strong> es un cuento de ciencia ficción que explora las
+                                consecuencias del viaje en el tiempo y el efecto mariposa.</p>
+                            <p style="margin-top: 15px;"><strong>La Historia:</strong> Un hombre rico contrata los
+                                servicios de una compañía de viajes en el tiempo para cazar dinosaurios en la era
+                                Mesozoica. Sin embargo, durante la cacería, comete un error fatal: pisa una mariposa,
+                                aparentemente insignificante.</p>
+                            <p style="margin-top: 15px;">Cuando regresa al presente, descubre que el mundo ha cambiado
+                                de manera drástica. Este pequeño acto en el pasado ha desencadenado una serie de cambios
+                                en cascada que han alterado fundamentalmente el curso de la historia. El cuento ilustra
+                                cómo las acciones más pequeñas pueden tener consecuencias enormes y cómo el futuro es
+                                frágil y está interconectado.</p>
+                            <p style="margin-top: 15px;"><strong>Temas Principales:</strong></p>
+                            <ul style="margin-top: 10px;">
+                                <li>El viaje en el tiempo y sus peligros</li>
+                                <li>El efecto mariposa y las consecuencias impredecibles</li>
+                                <li>La fragilidad del presente y el futuro</li>
+                                <li>La responsabilidad de nuestras acciones</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--Proyecto-->
+    <div id="proyecto" class="page">
+        <div class="section">
+            <h2>Sobre el Proyecto</h2>
+            <div class="container">
+                <div class="card-custom">
+                    <h3>Temática</h3>
+                    <p>Este proyecto es una adaptación interactiva del cuento clásico "El ruido de un Trueno" de Ray
+                        Bradbury. Los usuarios se sumergirán en una aventura futurista donde sus decisiones moldean el
+                        destino y revelan las consecuencias del viaje en el tiempo.</p>
+                    <p style="margin-top: 15px;">La experiencia visual busca recrear la tensión, el misterio y la
+                        ciencia ficción que caracterizan a la obra de Bradbury, permitiendo que el lector se convierta
+                        en protagonista de la historia.</p>
+                </div>
+
+                <div class="card-custom">
+                    <h3>Herramientas y Tecnologías</h3>
+                    <p><strong>Programa utilizado:</strong> Processing Modo p5.js</p>
+                    <p><strong>Diseño y Edición:</strong> Figma, Photoshop</p>
+                    <p><strong>Control de Versiones:</strong> Git/GitHub</p>
+                </div>
+
+                <div class="card-custom">
+                    <h3>Proceso de Producción</h3>
+                    <p><strong>Fase 1 - Diagrama de Flujo:</strong> En esta primera etapa se definió la estructura
+                        narrativa del proyecto.Para esto:</p>
+                    <li>Se elaboró un diagrama de flujo que explica el recorrido de la historia.</p>
+                    <li>Se identificaron las escenas principales, decisiones, transiciones y finales.</p>
+                    <li>Se determinó cómo se iba a dividir la historia gráfica en pantallas o etapas.</p>
+                        <p style="margin-top: 15px;"><strong>Fase 2 - Desarrollo Gráfico:</strong> En esta etapa se
+                            trabajó exclusivamente en lo visual y sonoro:</p>
+                    <li>Creación o selección de imágenes que representen las escenas claves (ambientación futurista,
+                        selva prehistórica, dinosaurios, pasarela flotante, etc).</p>
+                    <li>Diseño de personajes y elementos gráficos, manteniendo coherencia estética con la temática.</p>
+                    <li>Edición de imágenes para mejorar contraste, iluminación o tamaño.</p>
+                    <li>Incorporación de sonidos: música ambiental y efectos que acompañan las escenas del viaje
+                        temporal.</p>
+                    <li>Ajuste de colores, tipografías, botones y estilo general.</p>
+                        <p style="margin-top: 15px;"><strong>Fase 3 - Desarrollo:</strong>Con la historia y el diseño ya
+                            definidos, se inició la etapa técnica: </p>
+                    <li>Se creó la estructura del proyecto en Processing en el modo p5.js.</p>
+                    <li>Se integraron todas las imágenes, botones y textos definidos en las fases anteriores.</p>
+                    <li>Se programaron los cambios de escena, botones de avance, transiciones y animaciones.</p>
+                    <li>Se añadió la lógica que controla qué se muestra en cada momento.</p>
+                    <li>Se adaptó el diseño para que funcione correctamente en pantalla completa y distintos tamaños.
+                        </p>
+                </div>
+
+                <div class="card-custom">
+                    <h3>Características Principales</h3>
+                    <ul>
+                        <li>✓ Historia interactiva con múltiples caminos posibles</li>
+                        <li>✓ Gráficos dinámicos con p5.js</li>
+                        <li>✓ Sistema de decisiones que afecta el desenlace</li>
+                        <li>✓ Interfaz responsive y atractiva</li>
+                        <li>✓ Tema visual futurista basado en la obra de Bradbury</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--Integrantes-->
+    <div id="integrantes" class="page">
+        <div class="section">
+            <h2>Nuestro Equipo</h2>
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6 d-flex justify-content-center">
+                        <div class="team-member">
+                            <img src="img/Alexis.png" alt="Alexis Hurtado" loading="lazy">
+                            <h4>Alexis Hurtado</h4>
+                            <p><strong>Rol:</strong> Programación p5.js y Desarrollo Web</p>
+                            <p style="margin-top: 10px; font-size: 0.95rem;">Responsable del desarrollo de la lógica
+                                interactiva, gráficos con p5.js y la estructura del sitio web.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 d-flex justify-content-center">
+                        <div class="team-member">
+                            <img src="img/Sergio.png" alt="Sergio Jiménez" loading="lazy">
+                            <h4>Sergio Jiménez</h4>
+                            <p><strong>Rol:</strong> Diseño Gráfico y Narrativa</p>
+                            <p style="margin-top: 10px; font-size: 0.95rem;">Responsable del diseño visual, creación de
+                                assets gráficos, narrativa y dirección artística del proyecto.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--Juego-->
+    <div id="juego" class="page">
+        <div class="section">
+            <h2>Aventura Gráfica Interactiva</h2>
+            <div class="container text-center">
+                <p style="font-size: 1.2rem; margin-bottom: 30px; color: var(--lightning-color);">Sumérgete en la
+                    historia. Tus decisiones determinan el destino.</p>
+                <button class="btn-custom mb-4" onclick="loadGame()">Cargar Aventura</button>
+                <div id="game-container"
+                    style="background-color: rgba(25, 54, 9, 0.9); border: 3px solid var(--highlight-color); border-radius: 10px; margin-top: 20px; min-height: 600px; display: none; box-shadow: 0 0 30px rgba(255, 107, 53, 0.3);">
+                    <div id="game-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--Footer-->
+    <footer>
+        <p>&copy; 2025 El ruido de un Trueno - Aventura Interactiva</p>
+        <p>Proyecto Basado en la obra de Ray Bradbury</p>
+        <p>Desarrollado por Alexis Hurtado y Sergio Jiménez</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+       function loadGame() {
+    const gameContainer = document.getElementById('game-container');
+    gameContainer.style.display = 'flex';
+    gameContainer.style.justifyContent = 'center';
+    gameContainer.style.alignItems = 'center';
+    gameContainer.style.padding = '20px';
+
+    gameContainer.innerHTML = `
+        <iframe src="p5/index.html"
+            width="680"
+            height="500"
+            style="border:none; border-radius: 15px;">
+        </iframe>
+    `;
+
+    window.scrollTo(0, 0);
+}
+
+
+    </script>
+</body>
+
+</html>
